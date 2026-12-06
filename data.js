@@ -42,7 +42,7 @@ const TEMPLATES = [
   {id:"TC009", name:"Thiệp trắng dập nổi cánh quạt hoa văn nét vẽ", tag:"Kem", img:"images/tc009.jpg", desc:""},
   {id:"HD 606 - TN 606", name:"Thiệp HD 606 - TN 606", tag:"Thiệp HD", img:"images/Thiệp HD/HD 606 - TN 606.jpg", desc:""},
   {id:"B 237", name:"Thiệp B 237", tag:"Thiệp HD", img:"images/Thiệp HD/B 237.jpg", desc:""},
-  {id:"B 236", name:"Thiệp B 236", tag:"Thiệp HD", img:"images/Thiệp HD/B 236.jpg", desc:""},
+  {id:"B 236", name:"Thiệp B 236", tag:"Thiệp HD", img:"images/B 236.jpg", desc:""},
   {id:"B 241", name:"Thiệp B 241", tag:"Thiệp HD", img:"images/Thiệp HD/B 241.jpg", desc:""},
   {id:"B 240", name:"Thiệp B 240", tag:"Thiệp HD", img:"images/Thiệp HD/B 240.jpg", desc:""},
   {id:"B 239", name:"Thiệp B 239", tag:"Thiệp HD", img:"images/Thiệp HD/B 239.jpg", desc:""},
