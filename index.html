@@ -46,6 +46,9 @@ a{color:inherit;text-decoration:none}
 .note{font-size:12.5px;color:var(--mut)}
 .morewrap{text-align:center;padding:0 16px 40px}#loadmore{display:none;background:#fff;color:var(--main);border:2px solid var(--main);border-radius:999px;padding:12px 28px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}#loadmore:hover{background:var(--main);color:#fff}
 footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mut);font-size:14px}
+.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px 14px}
+.filters input,.filters select{padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;background:#fff}
+.filters input{min-width:240px}
 </style>
 </head>
 <body>
@@ -56,6 +59,10 @@ footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mu
   <p>Chọn mẫu bạn thích, nhập số lượng rồi liên hệ Zalo để được tư vấn và báo giá.</p>
 </section>
 <div class="tabs" id="tabs"></div>
+<div class="filters">
+  <input id="fq" placeholder="Tìm theo mã mẫu (ví dụ: 606)">
+  <select id="fc"></select>
+</div>
 <div id="grid"></div>
 <div class="morewrap"><button id="loadmore"></button></div>
 <footer id="foot"></footer>
@@ -64,7 +71,7 @@ footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mu
 <script>
 const $=s=>document.querySelector(s), fmt=n=>n.toLocaleString("vi-VN");
 const PER=SHOP.perPage||24;     // mỗi lần hiện bao nhiêu mẫu (đổi số này, hoặc thêm perPage vào SHOP trong data.js)
-let tag="Tất cả", cur=null, shown=PER, restoreY=0;
+let tag=(SHOP.tabs&&SHOP.tabs[0])||"Tất cả" cur=null, shown=PER, restoreY=0;
 try{const s=JSON.parse(sessionStorage.getItem("cat")||"null");if(s){tag=s.tag||tag;shown=s.shown||shown;restoreY=s.y||0;sessionStorage.removeItem("cat")}}catch(e){}
 setLogo(); document.title="Catalog mẫu thiệp · "+SHOP.name;
 $("#topz").href="https://zalo.me/"+SHOP.zalo;
@@ -72,14 +79,15 @@ $("#foot").innerHTML=`<b>${SHOP.name}</b><br>📞 ${SHOP.phone} · 📍 ${SHOP.a
 
 function tabs(){
   const o=SHOP.tagOrder||[], rk=x=>o.indexOf(x)<0?999:o.indexOf(x);
-  const t=["Tất cả",...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b))];
+  const t=SHOP.tabs||["Tất cả",...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b))];
   $("#tabs").innerHTML="";
   t.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n===tag?"on":"";
     b.onclick=()=>{tag=n;shown=PER;tabs();grid()};$("#tabs").appendChild(b)});
 }
 function grid(){
   $("#grid").innerHTML="";
-  const all=TEMPLATES.filter(t=>tag==="Tất cả"||t.tag===tag);
+  const all=TEMPLATES.filter(inTab).filter(passFilter);
+  if(!all.length){$("#grid").innerHTML='<p style="grid-column:1/-1;text-align:center;color:#7a6a70;padding:30px">Không tìm thấy mẫu phù hợp.</p>';$("#loadmore").style.display="none";return}
   all.slice(0,shown).forEach(t=>{
     const c=document.createElement("div");c.className="card";
     c.innerHTML=`<div class="imgbox"><img loading="lazy" src="${t.img}" alt="${t.name}" onerror="this.style.display='none'">${t.tag?`<span class="badge">${t.tag}</span>`:""}</div>
@@ -93,6 +101,34 @@ function grid(){
   else b.style.display="none";
 }
 tabs();grid();
+/* ===== BỘ LỌC: bộ sưu tập, màu, mã ===== */
+let fq="", fc="";
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9à-ỹ]/g,"");
+function inTab(t){
+  if(tag==="Tất cả") return true;
+  const v=(SHOP.sets||{})[tag];
+  if(typeof v==="string") return t.tag===v;
+  if(Array.isArray(v)&&v.includes(t.id)) return true;
+  return t.tag===tag||(t.bo||[]).includes(tag);
+}
+function colorsOf(t){
+  const r=t.color?[t.color]:[];
+  Object.entries(SHOP.colors||{}).forEach(([c,ids])=>{if(ids.includes(t.id)&&!r.includes(c))r.push(c)});
+  return r;
+}
+function passFilter(t){
+  if(fc&&!colorsOf(t).includes(fc)) return false;
+  if(fq&&!norm(t.id+t.name).includes(norm(fq))) return false;
+  return true;
+}
+(function(){
+  const cs=[...new Set([...Object.keys(SHOP.colors||{}),...TEMPLATES.map(t=>t.color).filter(Boolean)])];
+  const sel=$("#fc");
+  if(!cs.length){sel.style.display="none"}
+  else sel.innerHTML='<option value="">Tất cả màu</option>'+cs.map(c=>`<option>${c}</option>`).join("");
+  sel.onchange=()=>{fc=sel.value;shown=PER;grid()};
+  $("#fq").oninput=e=>{fq=e.target.value;shown=PER;grid()};
+})();
 if(restoreY)setTimeout(()=>window.scrollTo(0,restoreY),50);
 </script>
 </body>
