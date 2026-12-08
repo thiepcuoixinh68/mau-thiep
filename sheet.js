@@ -65,6 +65,8 @@ const Sheet=(function(){
 
   function apply(text){
     const rows=parseCSV(String(text).replace(/^\uFEFF/,"")); if(!rows.length) return;
+    // Nếu cả dòng bị dán vào 1 ô (các cột dính nhau bằng dấu Tab) thì tự tách ra
+    rows.forEach((r,i)=>{ if(r.length===1&&r[0].indexOf("\t")>=0) rows[i]=r[0].split("\t") });
     let col={ma:0,mau:1,nhom:2};
     const head=rows[0].map(norm);
     if(head[0]==="ma"){ col={}; head.forEach((h,i)=>{if(h&&!(h in col))col[h]=i}); rows.shift(); }
