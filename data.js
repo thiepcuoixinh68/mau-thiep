@@ -6,7 +6,17 @@ const SHOP = {
   address: "Số 3, ngách 76, ngõ 29 Phố Trạm, Long Biên, Hà Nội",
   logo: "images/avatar-linh-anh.png",// logo: bỏ file vào images/ rồi ghi đường dẫn, ví dụ "images/logo.png". Để "" thì hiện chữ tên cửa hàng
   showName: true,
-  tagOrder: ["Hồng","Xanh dương","Xanh lá","Hoa dại","Kem","Thiệp HD","Thiệp HT","Thiệp TP","Thiêp TV"],  // thứ tự các nhóm ở nút lọc. Đổi chữ ở đây VÀ ở dòng mẫu để đổi tên nhóm
+  tagOrder: ["Hồng","Xanh dương","Xanh lá","Hoa dại","Kem","Thiệp HD","Thiệp HT","Thiệp TP","Thiêp TV"],
+    tabs: ["ALL Thiệp HD","Thiệp HD Gấp 3","Thiệp Phong Bì","Tất cả"],
+  sets: {
+    "ALL Thiệp HD": "Thiệp HD",
+    "Thiệp HD Gấp 3": ["HD 606 - TN 606","HD 525 - TN 525"],
+    "Thiệp Phong Bì": ["B 237","B 236"]
+  },
+  colors: {
+    "Hồng": ["HD 606 - TN 606","HD 520"],
+    "Xanh": ["HD 525 - TN 525","B 237"]
+  },// thứ tự các nhóm ở nút lọc. Đổi chữ ở đây VÀ ở dòng mẫu để đổi tên nhóm
   // LOẠI GIẤY và BẢNG GIÁ CHUNG theo số lượng. Mỗi mức: [từ bao nhiêu thiệp trở lên, giá 1 thiệp]
   // (các mức giá dưới đây là SỐ MẪU để chạy thử, hãy thay bằng giá thật của bạn)
   // Chỉ có 1 loại giấy thì xóa dòng còn lại, ô chọn giấy sẽ tự ẩn.
