@@ -30,16 +30,6 @@ const SHOP = {
    img: ảnh chính trong thư mục images/
    imgs: (không bắt buộc) nhiều ảnh chi tiết, ví dụ imgs:["images/a.jpg","images/b.jpg"] */
 const TEMPLATES = [
-  {id:"TC001", name:"Thiệp hồng hoa cam tím có ảnh cưới", tag:"Hồng",     img:"images/tc001.jpg", desc:"",
-   detail:["Thiệp gấp ba, viền cắt theo hình hoa.","- Khung ảnh cưới ở mặt trong","- Có phần Timeline và Dresscode","- Kèm thiệp Save the Date"]},
-  {id:"TC002", name:"Thiệp trắng dập nổi hoa mẫu đơn nơ đỏ", tag:"Xanh lá", img:"images/tc002.jpg", desc:""},
-  {id:"TC003", name:"Thiệp trắng hoa dại xanh bơ",        tag:"Hoa dại",  img:"images/tc003.jpg", desc:"", imgs:["images/tc003.jpg","images/tc004.jpg"]},
-  {id:"TC004", name:"Thiệp trắng hoa dại phong bì nơ xanh rêu", tag:"Hoa dại", img:"images/tc004.jpg", desc:"", imgs:["images/tc004.jpg","images/tc003.jpg"]},
-  {id:"TC005", name:"Thiệp trắng viền xanh nơ dương hoa dại", tag:"Xanh dương", img:"images/tc005.jpg", desc:"", imgs:["images/tc005.jpg","images/tc008.jpg"]},
-  {id:"TC006", name:"Thiệp kem dập nổi hoa linh lan chữ ký hiệu đôi", tag:"Kem", img:"images/tc006.jpg", desc:""},
-  {id:"TC007", name:"Thiệp trắng kem hoa tulip nét vẽ huy hiệu", tag:"Kem", img:"images/tc007.jpg", desc:""},
-  {id:"TC008", name:"Thiệp xanh dương nơ có ảnh cưới", tag:"Xanh dương", img:"images/tc008.jpg", desc:"", imgs:["images/tc008.jpg","images/tc005.jpg"]},
-  {id:"TC009", name:"Thiệp trắng dập nổi cánh quạt hoa văn nét vẽ", tag:"Kem", img:"images/tc009.jpg", desc:""},
   {id:"HD 606 - TN 606", name:"Thiệp HD 606 - TN 606", tag:"Thiệp HD", img:"images/Thiệp HD/HD 606 - TN 606.jpg", desc:""},
   {id:"B 237", name:"Thiệp B 237", tag:"Thiệp HD", img:"images/Thiệp HD/B 237.jpg", desc:""},
   {id:"B 236", name:"Thiệp B 236", tag:"Thiệp HD", img:"images/Thiệp HD/B 236.jpg", desc:""},
