@@ -17,8 +17,9 @@ a{color:inherit;text-decoration:none}
 .crumb a{color:var(--main)}
 .main{display:grid;grid-template-columns:1fr;gap:24px}
 @media(min-width:820px){.main{grid-template-columns:1fr 1fr}}
-.pic{background:var(--soft);border-radius:18px;overflow:hidden}
-.pic img{width:100%;display:block}
+.pic{position:relative;background:var(--soft);border-radius:18px;overflow:hidden;align-self:start}
+.pic img{width:100%;height:auto;max-height:82vh;object-fit:contain;display:block;cursor:zoom-in}
+.zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12.5px;padding:6px 12px;border-radius:999px;pointer-events:none}
 .tag{display:inline-block;background:var(--soft);color:var(--main);font-size:13px;padding:4px 12px;border-radius:999px;font-weight:600}
 h1{margin:10px 0 6px;font-size:clamp(24px,3.4vw,34px)}
 .price{color:var(--main);font-size:26px;font-weight:800}
@@ -33,7 +34,8 @@ h1{margin:10px 0 6px;font-size:clamp(24px,3.4vw,34px)}
 .perk{background:var(--soft);border-radius:12px;text-align:center;padding:12px 6px;font-size:13px}
 .perk b{display:block;font-size:22px;margin-bottom:4px}
 h2{margin:36px 0 12px;font-size:22px}
-.det img{width:100%;border-radius:14px;display:block;margin-bottom:12px}
+.det{max-width:860px;margin:0 auto}.txt{max-width:860px}
+.det img{width:100%;border-radius:14px;display:block;margin-bottom:12px;cursor:zoom-in;background:var(--soft)}
 .rel{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:700px){.rel{grid-template-columns:repeat(3,1fr)}}
 .card{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:block}
@@ -44,16 +46,32 @@ h2{margin:36px 0 12px;font-size:22px}
 .back{display:inline-block;margin:24px 0;color:var(--main);font-weight:600}
 .tier{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}.tier td{padding:8px 10px;border-bottom:1px solid var(--line)}.tier td:last-child{text-align:right;color:var(--main)}
 .calc{background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:14px;line-height:1.6}.calc b{color:var(--main)}.warn{color:#b45309}
-.txt{font-size:16px;line-height:1.7;margin-bottom:18px}.txt p{margin:0 0 10px}.txt ul{margin:0 0 12px;padding-left:22px}.txt li{margin-bottom:4px}
+.txt b{color:var(--txt)}.txt{font-size:16px;line-height:1.7;margin-bottom:18px}.txt p{margin:0 0 10px}.txt ul{margin:0 0 12px;padding-left:22px}.txt li{margin-bottom:4px}
 .pq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.pq label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}.pq select,.pq input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
 footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mut);font-size:14px}
+/* ===== xem ảnh phóng to ===== */
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:50;display:none;touch-action:none;overflow:hidden;user-select:none}
+#lb.on{display:block}
+#lbi{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform:translate(-50%,-50%);will-change:transform;-webkit-user-drag:none;pointer-events:none}
+.lbb{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:44px;height:44px;font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2}
+.lbb:hover{background:rgba(255,255,255,.3)}
+#lbx{top:14px;right:14px}#lbp{left:12px;top:50%;margin-top:-22px}#lbn{right:12px;top:50%;margin-top:-22px}
+#lbc{position:absolute;top:22px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;z-index:2}
+#lbh{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12.5px;z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
 <div class="top"><a class="logo" id="shop" href="index.html"></a><a class="z" id="topz" target="_blank">Chat Zalo</a></div>
 <div class="wrap" id="app"></div>
 <footer id="foot"></footer>
+<div id="lb">
+  <button class="lbb" id="lbx" aria-label="Đóng">×</button>
+  <button class="lbb" id="lbp" aria-label="Ảnh trước">‹</button>
+  <button class="lbb" id="lbn" aria-label="Ảnh sau">›</button>
+  <div id="lbc"></div><img id="lbi" alt=""><div id="lbh">Bấm đúp, cuộn chuột hoặc chụm 2 ngón để phóng to · kéo để xem chi tiết</div>
+</div>
 <script src="data.js"></script>
+<script src="sheet.js"></script>
 <script>
 const $=s=>document.querySelector(s), fmt=n=>n.toLocaleString("vi-VN");
 setLogo();
@@ -64,35 +82,48 @@ const t=TEMPLATES.find(x=>x.id===id);
 const app=$("#app");
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const detailHTML=t=>{
-  if(!t.detail) return "";
-  const L=(Array.isArray(t.detail)?t.detail:String(t.detail).split("\n")).map(s=>s.trim()).filter(Boolean);
+  const base=t.detail?(Array.isArray(t.detail)?t.detail:String(t.detail).split("\n")):[];
+  const L=[...base,...(t._detail||[])].map(s=>s.trim()).filter(Boolean);
+  if(!L.length) return "";
   let out="",ul=[]; const flush=()=>{if(ul.length){out+="<ul>"+ul.join("")+"</ul>";ul=[]}};
-  L.forEach(s=>{ if(/^[-•]\s/.test(s)) ul.push("<li>"+esc(s.slice(2))+"</li>"); else {flush();out+="<p>"+esc(s)+"</p>"} });
+  L.forEach(s=>{
+    if(/^[-•]\s/.test(s)) ul.push("<li>"+esc(s.slice(2))+"</li>");
+    else {flush(); out+= /[:：]$/.test(s) ? "<p><b>"+esc(s)+"</b></p>" : "<p>"+esc(s)+"</p>"}
+  });
   flush(); return `<div class="txt">${out}</div>`;
 };
-if(!t){
-  app.innerHTML='<p>Không tìm thấy mẫu này.</p><a class="back" href="index.html">← Xem tất cả mẫu thiệp</a>';
-}else{
+
+let gallery=[];   // tất cả ảnh của mẫu, dùng cho khung phóng to
+
+function draw(){
+  if(!t){
+    app.innerHTML='<p>Không tìm thấy mẫu này.</p><a class="back" href="index.html">← Xem tất cả mẫu thiệp</a>';
+    return;
+  }
+  const keepQ=$("#q")?$("#q").value:null, keepP=$("#pp")?$("#pp").value:null;   // giữ lại số lượng/loại giấy khách đã chọn
   document.title=t.name+" · "+SHOP.name;
   const P=papersOf(t);
-  const imgs=t.imgs&&t.imgs.length?t.imgs:[t.img];
+  const detImgs=[...new Set([...(t.imgs||[]),...(t._imgs||[])])].filter(s=>s&&s!==t.img);
+  gallery=[t.img,...detImgs];
   const others=TEMPLATES.filter(x=>x.id!==t.id);
   const rel=[...others.filter(x=>x.tag===t.tag),...others.filter(x=>x.tag!==t.tag)].slice(0,3);
+  const detText=detailHTML(t);
   app.innerHTML=`
   <div class="crumb"><a href="index.html">Mẫu thiệp in</a> › ${t.name}</div>
   <div class="main">
-    <div class="pic"><img src="${t.img}" alt="${t.name}"></div>
+    <div class="pic"><img src="${t.img}" alt="${t.name}" data-i="0"><span class="zoomhint">🔍 Bấm để phóng to</span></div>
     <div>
       ${t.tag?`<span class="tag">${t.tag}</span>`:""}
       <h1>${t.name}</h1>
-      <div class="price">Chỉ từ ${money(fromPrice(t))}đ / thiệp</div>
-      <div class="desc">${t.desc||SHOP.defaultDesc}</div>
+      <div class="price">${priceLabel(t)}</div>
+      <div class="desc">${esc(t.desc||t._desc||SHOP.defaultDesc)}</div>
+      ${t._contact?`<div class="calc">Mẫu này chưa niêm yết giá. Bạn bấm <b>Chat Zalo</b> hoặc gọi shop để được báo giá nhanh theo số lượng nhé.</div>`:""}
       <div id="tierbox"></div>
-      <div class="pq">
+      ${t._contact?"":`<div class="pq">
         ${P.length>1?`<div><label for="pp">Loại giấy</label><select id="pp">${P.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("")}</select></div>`:""}
         <div><label for="q">Số lượng thiệp</label><input id="q" type="number" min="1" value="${Math.max(SHOP.defaultQty,minQty(t))}"></div>
-      </div>
-      <div id="calc" class="calc"></div>
+      </div>`}
+      ${t._contact?"":`<div id="calc" class="calc"></div>`}
       <div class="btns">
         <a class="call" href="tel:${SHOP.phone}">📞 Liên hệ tư vấn</a>
         <a class="zl" id="zl" target="_blank">💬 Chat Zalo</a>
@@ -100,13 +131,14 @@ if(!t){
       <div class="perks">${SHOP.perks.map(p=>`<div class="perk"><b>${p[0]}</b>${p[1]}</div>`).join("")}</div>
     </div>
   </div>
-  <h2>Chi tiết mẫu</h2>
-  ${detailHTML(t)}
-  <div class="det">${imgs.map(s=>`<img loading="lazy" src="${s}" alt="${t.name}">`).join("")}</div>
+  ${detText||detImgs.length?`<h2>Chi tiết mẫu</h2>${detText}`:""}
+  ${detImgs.length?`<div class="det">${detImgs.map((s,i)=>`<img loading="lazy" src="${s}" alt="${esc(t.name)} - ảnh ${i+2}" data-i="${i+1}" onerror="this.style.display='none'">`).join("")}</div>`:""}
   <h2>Mẫu khác có thể bạn thích</h2>
-  <div class="rel">${rel.map(r=>`<a class="card" href="mau.html?id=${encodeURIComponent(r.id)}"><div class="ib"><img loading="lazy" src="${r.img}" alt="${r.name}"></div><div class="b">${r.name}<div class="p">Chỉ từ ${money(fromPrice(r))}đ / thiệp</div></div></a>`).join("")}</div>
+  <div class="rel">${rel.map(r=>`<a class="card" href="mau.html?id=${encodeURIComponent(r.id)}"><div class="ib"><img loading="lazy" src="${r.img}" alt="${r.name}"></div><div class="b">${r.name}<div class="p">${priceLabel(r)}</div></div></a>`).join("")}</div>
   <a class="back" href="index.html">← Xem tất cả mẫu thiệp</a>`;
   const zl=$("#zl"), q=$("#q"), pp=$("#pp"), calc=$("#calc");
+  if(t._contact){ zl.href="https://zalo.me/"+SHOP.zalo+"?text="+encodeURIComponent("Xin chào, tôi quan tâm mẫu thiệp "+t.name+" (mã "+t.id+"), shop báo giá giúp tôi nhé."); return; }
+  if(keepQ!==null&&q) q.value=keepQ; if(keepP!==null&&pp) pp.value=keepP;
   const setZ=()=>{
     const pi=pp?+pp.value:0, pa=P[pi], n=Math.max(1,+q.value||1), p=priceFor(t,n,pi), mq=pa.tiers[0][0];
     $("#tierbox").innerHTML=`<table class="tier">${tierRows(t,pi).map(r=>`<tr><td>${r[0]}</td><td><b>${money(r[1])}đ</b> / thiệp</td></tr>`).join("")}</table>`;
@@ -123,6 +155,66 @@ if(!t){
   };
   q.oninput=setZ; if(pp) pp.onchange=setZ; setZ();
 }
+draw();
+Sheet.load(draw);   // đọc Google Sheet (mô tả, chi tiết, ảnh thêm) rồi vẽ lại
+
+/* ===== XEM ẢNH PHÓNG TO ===== */
+(function(){
+  const lb=$("#lb"), im=$("#lbi"), cnt=$("#lbc");
+  let cur=0, s=1, x=0, y=0;
+  const pts=new Map(); let p0=null, d0=0, lastTap=0;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const paint=()=>{im.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`};
+  const reset=()=>{s=1;x=y=0;paint()};
+  function show(i){
+    cur=(i+gallery.length)%gallery.length; reset();
+    im.src=gallery[cur]; cnt.textContent=gallery.length>1?(cur+1)+" / "+gallery.length:"";
+    $("#lbp").style.display=$("#lbn").style.display=gallery.length>1?"grid":"none";
+  }
+  function open(i){show(i);lb.classList.add("on");document.body.style.overflow="hidden"}
+  function close(){lb.classList.remove("on");document.body.style.overflow="";im.removeAttribute("src")}
+  function zoomAt(px,py,ns){
+    ns=clamp(ns,1,6); const dx=px-innerWidth/2, dy=py-innerHeight/2;
+    x=dx-(dx-x)*ns/s; y=dy-(dy-y)*ns/s; s=ns;
+    if(s<=1.01){s=1;x=y=0} paint();
+  }
+  app.addEventListener("click",e=>{const g=e.target.closest("img[data-i]"); if(g) open(+g.dataset.i)});
+  $("#lbx").onclick=close; $("#lbp").onclick=()=>show(cur-1); $("#lbn").onclick=()=>show(cur+1);
+  addEventListener("keydown",e=>{ if(!lb.classList.contains("on"))return;
+    if(e.key==="Escape")close(); if(e.key==="ArrowLeft")show(cur-1); if(e.key==="ArrowRight")show(cur+1)});
+  lb.addEventListener("wheel",e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,s*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+  lb.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".lbb")) return;
+    lb.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1) p0={x:e.clientX,y:e.clientY,ox:x,oy:y,t:Date.now(),moved:false,bg:e.target===lb};
+    if(pts.size===2){const [a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y)||1; p0=null}
+  });
+  lb.addEventListener("pointermove",e=>{
+    if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){
+      const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y)||1;
+      zoomAt((a.x+b.x)/2,(a.y+b.y)/2,s*d/d0); d0=d;
+    }else if(p0){
+      const dx=e.clientX-p0.x, dy=e.clientY-p0.y;
+      if(Math.abs(dx)+Math.abs(dy)>6) p0.moved=true;
+      if(s>1){x=p0.ox+dx;y=p0.oy+dy;paint()}
+    }
+  });
+  const up=e=>{
+    if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(p0&&pts.size===0){
+      const dx=e.clientX-p0.x, dy=e.clientY-p0.y;
+      if(s===1&&Math.abs(dx)>60&&Math.abs(dy)<60&&gallery.length>1) show(cur+(dx<0?1:-1));     // vuốt đổi ảnh
+      else if(!p0.moved){
+        const now=Date.now();
+        if(now-lastTap<320){ zoomAt(e.clientX,e.clientY,s>1?1:2.5); lastTap=0 }                // bấm đúp
+        else { lastTap=now; const bg=p0.bg; if(bg) setTimeout(()=>{ if(lastTap&&Date.now()-lastTap>=300&&lb.classList.contains("on")) close() },320) }
+      }
+      p0=null;
+    }
+  };
+  lb.addEventListener("pointerup",up); lb.addEventListener("pointercancel",up);
+})();
 </script>
 </body>
 </html>
