@@ -6,17 +6,36 @@ const SHOP = {
   address: "Số 3, ngách 76, ngõ 29 Phố Trạm, Long Biên, Hà Nội",
   logo: "images/avatar-linh-anh.png",// logo: bỏ file vào images/ rồi ghi đường dẫn, ví dụ "images/logo.png". Để "" thì hiện chữ tên cửa hàng
   showName: true,
+  // Link Google Sheet đã "Phát hành lên web" dạng CSV (xem hướng dẫn). Để "" nếu chưa dùng Sheet.
+  sheetUrl: "",
   tagOrder: ["Hồng","Xanh dương","Xanh lá","Hoa dại","Kem","Thiệp HD","Thiệp HT","Thiệp TP","Thiêp TV"],
     tabs: ["ALL Thiệp HD","Thiệp HD Gấp 3","Thiệp Phong Bì","Tất cả"],
+  /* ===== NHÓM (các nút ở hàng tab) =====
+     "Tên tab": "Thiệp HD"            → lấy mọi mẫu có tag là "Thiệp HD"
+     "Tên tab": [ danh sách mã ]      → ghi mã giống phần màu bên dưới (có thể dùng "520-540")
+     Tab "Tất cả" luôn hiện toàn bộ mẫu. Nhớ thêm tên tab vào dòng tabs ở trên. */
   sets: {
     "ALL Thiệp HD": "Thiệp HD",
     "Thiệp HD Gấp 3": ["HD 606 - TN 606","HD 525 - TN 525"],
     "Thiệp Phong Bì": ["B 237","B 236"]
   },
+  /* ===== PHÂN MÀU (hiện trong phễu lọc) =====
+     Mỗi màu là 1 danh sách mã. Cách ghi mã (viết ngắn, KHÔNG cần ghi đủ tên):
+       520              → mọi mẫu có số 520 (HD 520, hoặc HD 525 - TN 525 nếu ghi 525)
+       "HD 520"         → đúng mẫu HD 520
+       "520-540"        → tất cả mẫu số từ 520 đến 540 (cả HD lẫn TN)
+       "HD 520-540"     → chỉ mẫu HD số từ 520 đến 540
+       "B 237"          → mẫu B 237
+     Một mẫu có thể nằm trong nhiều màu. Mẫu không ghi ở đâu thì không hiện khi lọc màu.
+     Muốn thêm màu mới: thêm 1 dòng "Tên màu": [ ... ], (dòng cuối không cần dấu phẩy). */
   colors: {
-    "Hồng": ["HD 606 - TN 606","HD 520"],
-    "Xanh": ["HD 525 - TN 525","B 237"]
-  },// thứ tự các nhóm ở nút lọc. Đổi chữ ở đây VÀ ở dòng mẫu để đổi tên nhóm
+    "Hồng":       ["HD 606 - TN 606", "HD 520", "521-523"],
+    "Xanh dương": ["HD 525 - TN 525", "B 237"],
+    "Xanh lá":    [],
+    "Kem":        []
+  },
+  // (không bắt buộc) chấm màu nhỏ cạnh tên màu trong phễu lọc
+  colorHex: {"Hồng":"#f4a6b8","Xanh dương":"#8fb8e8","Xanh lá":"#9cc59a","Kem":"#f1e6cf"},
   // LOẠI GIẤY và BẢNG GIÁ CHUNG theo số lượng. Mỗi mức: [từ bao nhiêu thiệp trở lên, giá 1 thiệp]
   // (các mức giá dưới đây là SỐ MẪU để chạy thử, hãy thay bằng giá thật của bạn)
   // Chỉ có 1 loại giấy thì xóa dòng còn lại, ô chọn giấy sẽ tự ẩn.
