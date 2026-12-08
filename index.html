@@ -44,27 +44,28 @@ a{color:inherit;text-decoration:none}
 .qrow input{width:110px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .zbtn{background:#0068ff;color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .note{font-size:12.5px;color:var(--mut)}
+.morewrap{text-align:center;padding:0 16px 40px}#loadmore{display:none;background:#fff;color:var(--main);border:2px solid var(--main);border-radius:999px;padding:12px 28px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}#loadmore:hover{background:var(--main);color:#fff}
 footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mut);font-size:14px}
-.filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px 14px}
-.filters input,.filters select{padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;background:#fff}
-.filters input{min-width:240px}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo" id="shop"></div><a class="z" id="topz" target="_blank">Chat Zalo</a></div>
 <section class="hero">
   <small>🏮 Thiệp cưới in giấy</small>
-  <h1>Catalog mẫu thiệp in giấy</h1>
+  <h1>Catalog mẫu thiệp in giấy mỹ thuật</h1>
   <p>Chọn mẫu bạn thích, nhập số lượng rồi liên hệ Zalo để được tư vấn và báo giá.</p>
 </section>
 <div class="tabs" id="tabs"></div>
 <div id="grid"></div>
+<div class="morewrap"><button id="loadmore"></button></div>
 <footer id="foot"></footer>
 
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s), fmt=n=>n.toLocaleString("vi-VN");
-let tag="Tất cả", cur=null;
+const PER=SHOP.perPage||24;     // mỗi lần hiện bao nhiêu mẫu (đổi số này, hoặc thêm perPage vào SHOP trong data.js)
+let tag="Tất cả", cur=null, shown=PER, restoreY=0;
+try{const s=JSON.parse(sessionStorage.getItem("cat")||"null");if(s){tag=s.tag||tag;shown=s.shown||shown;restoreY=s.y||0;sessionStorage.removeItem("cat")}}catch(e){}
 setLogo(); document.title="Catalog mẫu thiệp · "+SHOP.name;
 $("#topz").href="https://zalo.me/"+SHOP.zalo;
 $("#foot").innerHTML=`<b>${SHOP.name}</b><br>📞 ${SHOP.phone} · 📍 ${SHOP.address}`;
@@ -74,20 +75,25 @@ function tabs(){
   const t=["Tất cả",...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b))];
   $("#tabs").innerHTML="";
   t.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n===tag?"on":"";
-    b.onclick=()=>{tag=n;tabs();grid()};$("#tabs").appendChild(b)});
+    b.onclick=()=>{tag=n;shown=PER;tabs();grid()};$("#tabs").appendChild(b)});
 }
 function grid(){
   $("#grid").innerHTML="";
-  TEMPLATES.filter(t=>tag==="Tất cả"||t.tag===tag).forEach(t=>{
+  const all=TEMPLATES.filter(t=>tag==="Tất cả"||t.tag===tag);
+  all.slice(0,shown).forEach(t=>{
     const c=document.createElement("div");c.className="card";
     c.innerHTML=`<div class="imgbox"><img loading="lazy" src="${t.img}" alt="${t.name}" onerror="this.style.display='none'">${t.tag?`<span class="badge">${t.tag}</span>`:""}</div>
       <div class="body"><div class="name">${t.name}</div>
       <div class="price">Chỉ từ ${money(fromPrice(t))}đ / thiệp</div>
       <div class="more">Xem chi tiết →</div></div>`;
-    c.onclick=()=>location.href="mau.html?id="+encodeURIComponent(t.id);$("#grid").appendChild(c);
+    c.onclick=()=>{try{sessionStorage.setItem("cat",JSON.stringify({tag,shown,y:window.scrollY}))}catch(e){}location.href="mau.html?id="+encodeURIComponent(t.id)};$("#grid").appendChild(c);
   });
+  const rest=all.length-shown, b=$("#loadmore");
+  if(rest>0){b.style.display="inline-block";b.textContent="Xem thêm "+Math.min(PER,rest)+" mẫu (còn "+rest+")";b.onclick=()=>{shown+=PER;grid()}}
+  else b.style.display="none";
 }
 tabs();grid();
+if(restoreY)setTimeout(()=>window.scrollTo(0,restoreY),50);
 </script>
 </body>
 </html>
