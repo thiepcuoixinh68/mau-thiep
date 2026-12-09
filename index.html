@@ -112,7 +112,7 @@ const $=s=>document.querySelector(s), fmt=n=>n.toLocaleString("vi-VN");
 const PER=SHOP.perPage||24;
 
 /* ===== Khai báo TRƯỚC khi gọi grid() ===== */
-let tag=(SHOP.tabs&&SHOP.tabs[0])||"Tất cả", shown=PER, restoreY=0;
+let tag="Tất cả", shown=PER, restoreY=0;
 let fq="", fc="", sheetGroups=[];
 
 try{const s=JSON.parse(sessionStorage.getItem("cat")||"null");
@@ -149,9 +149,9 @@ function passFilter(t){
 /* ===== tabs ===== */
 function tabs(){
   const o=SHOP.tagOrder||[], rk=x=>o.indexOf(x)<0?999:o.indexOf(x);
-  const t=[...(SHOP.tabs||[])];
-  sheetGroups.forEach(g=>{if(!t.includes(g)){const i=t.indexOf("Tất cả");i<0?t.push(g):t.splice(i,0,g)}});
-  if(!SHOP.tabs) t.push(...["Tất cả",...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b))]);
+  const t=["Tất cả",...(SHOP.tabs||[]).filter(n=>n!=="Tất cả")];
+  if(!SHOP.tabs) t.push(...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b)));
+  sheetGroups.forEach(g=>{if(!t.includes(g))t.push(g)});
   const box=$("#tabs"); box.innerHTML="";
   box.classList.toggle("dim",!!(fq||fc));            // đang tìm/lọc: tab mờ đi vì đang tìm trên tất cả mẫu
   t.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n===tag?"on":"";
