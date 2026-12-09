@@ -9,7 +9,7 @@ const SHOP = {
   // Link Google Sheet đã "Phát hành lên web" dạng CSV (xem hướng dẫn). Để "" nếu chưa dùng Sheet.
   sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4I7xPT-QfbZChiAJ9fW_yxzWBv4Ws3TsUxPTXHLZPou3NmMJHxZx_jBeGcIgH3Iz1ZBoQeo8WJCkM/pub?gid=381929527&single=true&output=tsv",
   tagOrder: ["Hồng","Xanh dương","Xanh lá","Hoa dại","Kem","Thiệp HD","Thiệp HT","Thiệp TP","Thiêp TV"],
-    tabs: ["ALL Thiệp HD","Thiệp HD Gấp 3","Thiệp Phong Bì","Tất cả"],
+    tabs: ["Tất cả","Thiệp Gấp 3","Thiệp Phong Bì"],
   /* ===== NHÓM (các nút ở hàng tab) =====
      "Tên tab": "Thiệp HD"            → lấy mọi mẫu có tag là "Thiệp HD"
      "Tên tab": [ danh sách mã ]      → ghi mã giống phần màu bên dưới (có thể dùng "520-540")
