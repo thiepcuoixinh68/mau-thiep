@@ -60,7 +60,6 @@ const SHOP = {
    img: ảnh chính trong thư mục images/
    imgs: (không bắt buộc) nhiều ảnh chi tiết, ví dụ imgs:["images/a.jpg","images/b.jpg"] */
 const TEMPLATES = [
-
   {id:"HD 525 - TN 525", name:"Thiệp HD 525 - TN 525", tag:"Thiệp HD", img:"images/Thiệp HD/HD 525 - TN 525.jpg", desc:""},
   {id:"HD 526 - TN 526", name:"Thiệp HD 526 - TN 526", tag:"Thiệp HD", img:"images/Thiệp HD/HD 526 - TN 526.jpg", desc:""},
   {id:"HD 527 - TN 527", name:"Thiệp HD 527 - TN 527", tag:"Thiệp HD", img:"images/Thiệp HD/HD 527 - TN 527.jpg", desc:""},
