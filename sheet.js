@@ -1,6 +1,6 @@
 /* ===== sheet.js : đọc Google Sheet dùng chung cho index.html và mau.html (KHÔNG cần sửa) =====
    Cột trong Sheet (tiêu đề hàng 1, không phân biệt hoa thường):
-     ma      mã mẫu (bắt buộc). Ghi 606 | "HD 520" | "520-540" | "B 237" | ALL (áp cho mọi mẫu)
+     ma      mã mẫu (bắt buộc). Ghi 606 | "HD 520" | "520-540" | "B 237" | ALL (áp cho mọi mẫu). Để trống = dùng mã dòng trên
      mau     màu, nhiều màu cách nhau dấu phẩy
      nhom    nhóm/tab, nhiều nhóm cách nhau dấu phẩy
      mota    1 câu mô tả ngắn dưới giá
@@ -66,7 +66,8 @@ const Sheet=(function(){
   function apply(text){
     const rows=parseCSV(String(text).replace(/^\uFEFF/,"")); if(!rows.length) return;
     // Nếu cả dòng bị dán vào 1 ô (các cột dính nhau bằng dấu Tab) thì tự tách ra
-    rows.forEach((r,i)=>{ if(r.length===1&&r[0].indexOf("\t")>=0) rows[i]=r[0].split("\t") });
+    const unq=x=>x.replace(/^\s*"([\s\S]*)"\s*$/,"$1").replace(/""/g,'"');
+    rows.forEach((r,i)=>{ if(r[0]&&r[0].indexOf("\t")>=0) rows[i]=r[0].split("\t").map(unq).concat(r.slice(1)) });
     let col={ma:0,mau:1,nhom:2};
     const head=rows[0].map(norm);
     if(head[0]==="ma"){ col={}; head.forEach((h,i)=>{if(h&&!(h in col))col[h]=i}); rows.shift(); }
@@ -80,8 +81,11 @@ const Sheet=(function(){
     const split=v=>v.split(/[,;|]/).map(x=>x.trim()).filter(Boolean).map(canonical);
     const gset=new Set(); let gDetail=[], gImgs=[], gDesc="";
 
+    let lastCode="";
     rows.forEach(r=>{
-      const code=cell(r,"ma").trim(); if(!code) return;
+      let code=cell(r,"ma").trim();
+      if(code) lastCode=code; else if(r.some(x=>String(x).trim())) code=lastCode;   // ô ma để trống = dùng mã của dòng trên
+      if(!code) return;
       const cols=split(cell(r,"mau")), grs=split(cell(r,"nhom"));
       const lines=cell(r,"chitiet").split(/\r?\n|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
       const imgs=cell(r,"anh").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).map(imgPath);
