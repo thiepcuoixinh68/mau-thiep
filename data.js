@@ -28,8 +28,8 @@ const SHOP = {
      Một mẫu có thể nằm trong nhiều màu. Mẫu không ghi ở đâu thì không hiện khi lọc màu.
      Muốn thêm màu mới: thêm 1 dòng "Tên màu": [ ... ], (dòng cuối không cần dấu phẩy). */
   colors: {
-    "Hồng":       ["HD 606 - TN 606", "HD 520", "521-523"],
-    "Xanh dương": ["HD 525 - TN 525", "B 237"],
+    "Hồng":       [],
+    "Xanh dương": [],
     "Xanh lá":    [],
     "Kem":        []
   },
