@@ -71,6 +71,11 @@ a{color:inherit;text-decoration:none}
 #loadmore:hover{background:var(--main);color:#fff}
 footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mut);font-size:14px}
 </style>
+.tabwrap{position:relative;flex:0 1 auto;min-width:0;display:flex}
+.tabs{position:relative}
+.tarr{display:none;position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);color:var(--main);font-size:20px;line-height:1;cursor:pointer;z-index:2;padding:0;place-items:center}
+.tarr.show{display:grid}
+#tl{left:0}#tr{right:0}
 </head>
 <body>
 <div class="top"><div class="logo" id="shop"></div><a class="z" id="topz" target="_blank">Chat Zalo</a></div>
@@ -81,7 +86,11 @@ footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mu
 </section>
 
 <div class="tabrow">
+  <div class="tabwrap">
+  <button class="tarr" id="tl" type="button" aria-label="Xem các mục trước">‹</button>
   <div class="tabs" id="tabs"></div>
+  <button class="tarr" id="tr" type="button" aria-label="Xem các mục tiếp theo">›</button>
+</div>
   <div class="tools">
     <button class="ibtn" id="sbtn" type="button" aria-label="Tìm kiếm" title="Tìm theo mã mẫu"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
     <button class="ibtn" id="fbtn" type="button" aria-label="Lọc theo màu" title="Lọc theo màu"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><i></i></button>
@@ -152,12 +161,27 @@ function tabs(){
   const t=["Tất cả",...(SHOP.tabs||[]).filter(n=>n!=="Tất cả")];
   if(!SHOP.tabs) t.push(...[...new Set(TEMPLATES.map(x=>x.tag).filter(Boolean))].sort((a,b)=>rk(a)-rk(b)));
   sheetGroups.forEach(g=>{if(!t.includes(g))t.push(g)});
-  const box=$("#tabs"); box.innerHTML="";
+  const box=$("#tabs"), keep=box.scrollLeft; box.innerHTML="";
   box.classList.toggle("dim",!!(fq||fc));            // đang tìm/lọc: tab mờ đi vì đang tìm trên tất cả mẫu
   t.forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n===tag?"on":"";
     b.onclick=()=>{tag=n;shown=PER;tabs();grid()};box.appendChild(b)});
+  tabScroll(keep);
 }
-
+/* ===== mũi tên ‹ › để lướt các tab (hiện khi còn tab bị che) ===== */
+function tabArrows(){
+  const s=$("#tabs");
+  $("#tl").classList.toggle("show",s.scrollLeft>4);
+  $("#tr").classList.toggle("show",s.scrollLeft+s.clientWidth<s.scrollWidth-4);
+}
+function tabScroll(keep){
+  const s=$("#tabs"); s.scrollLeft=keep||0;
+  const on=s.querySelector("button.on");
+  if(on) s.scrollTo({left:Math.max(0,on.offsetLeft-(s.clientWidth-on.offsetWidth)/2),behavior:"smooth"});
+  tabArrows();
+}
+$("#tabs").addEventListener("scroll",tabArrows); addEventListener("resize",tabArrows);
+$("#tl").onclick=()=>$("#tabs").scrollBy({left:-$("#tabs").clientWidth*0.7,behavior:"smooth"});
+$("#tr").onclick=()=>$("#tabs").scrollBy({left:$("#tabs").clientWidth*0.7,behavior:"smooth"});
 /* ===== lưới sản phẩm ===== */
 function grid(){
   $("#grid").innerHTML="";
