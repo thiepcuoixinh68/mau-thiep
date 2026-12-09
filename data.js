@@ -31,7 +31,9 @@ const SHOP = {
     "Hồng":       [],
     "Xanh dương": [],
     "Xanh lá":    [],
-    "Kem":        []
+    "Kem":        [],
+    "Đỏ":         [],
+    "Tím":        [],
   },
   // (không bắt buộc) chấm màu nhỏ cạnh tên màu trong phễu lọc
   colorHex: {"Hồng":"#f4a6b8","Xanh dương":"#8fb8e8","Xanh lá":"#9cc59a","Kem":"#f1e6cf"},
