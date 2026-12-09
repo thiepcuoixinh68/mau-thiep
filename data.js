@@ -15,9 +15,8 @@ const SHOP = {
      "Tên tab": [ danh sách mã ]      → ghi mã giống phần màu bên dưới (có thể dùng "520-540")
      Tab "Tất cả" luôn hiện toàn bộ mẫu. Nhớ thêm tên tab vào dòng tabs ở trên. */
   sets: {
-    "Thiệp HD",
-    "Thiệp Gấp 3": [""],
-    "Thiệp Phong Bì": [""]
+    "Thiệp Gấp 3": [],
+    "Thiệp Phong Bì": []
   },
   /* ===== PHÂN MÀU (hiện trong phễu lọc) =====
      Mỗi màu là 1 danh sách mã. Cách ghi mã (viết ngắn, KHÔNG cần ghi đủ tên):
