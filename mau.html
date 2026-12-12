@@ -71,7 +71,7 @@ footer{background:var(--soft);text-align:center;padding:26px 16px;color:var(--mu
   <div id="lbc"></div><img id="lbi" alt=""><div id="lbh">Bấm đúp, cuộn chuột hoặc chụm 2 ngón để phóng to · kéo để xem chi tiết</div>
 </div>
 <script src="data.js"></script>
-<script src="sheet.js?v=3"></script>
+<script src="sheet.js?v=9"></script>
 <script>
 const $=s=>document.querySelector(s), fmt=n=>n.toLocaleString("vi-VN");
 setLogo();
@@ -155,8 +155,8 @@ function draw(){
   };
   q.oninput=setZ; if(pp) pp.onchange=setZ; setZ();
 }
-draw();
-Sheet.load(draw);   // đọc Google Sheet (mô tả, chi tiết, ảnh thêm) rồi vẽ lại
+drawDetail();
+Sheet.load(drawDetail);   // đọc Google Sheet (mô tả, chi tiết, ảnh thêm) rồi vẽ lại
 
 /* ===== XEM ẢNH PHÓNG TO ===== */
 (function(){
