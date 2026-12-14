@@ -9,6 +9,7 @@ const SHOP = {
   // Link Google Sheet đã "Phát hành lên web" dạng CSV (xem hướng dẫn). Để "" nếu chưa dùng Sheet.
   sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4I7xPT-QfbZChiAJ9fW_yxzWBv4Ws3TsUxPTXHLZPou3NmMJHxZx_jBeGcIgH3Iz1ZBoQeo8WJCkM/pub?gid=381929527&single=true&output=tsv",
   orderUrl: "https://script.google.com/macros/s/AKfycbx0ztBjtlr9P6H91FOc2g6JTx3jgWX2bLgLgp2qckSzJ-Fq6pgh2Br98nHNrJ9WZXXt/exec",
+  fanpage: "https://www.facebook.com/ThiepCuoiLinhAnh",
   tagOrder: ["Hồng","Xanh dương","Xanh lá","Hoa dại","Kem","Thiệp HD","Thiệp HT","Thiệp TP","Thiêp TV"],
     tabs: ["Tất cả","Mẫu Bán Chạy","Thiệp Gấp 3","Thiệp Phong Bì","Thiệp Gấp 2","Thiệp Rút"],
   /* ===== NHÓM (các nút ở hàng tab) =====
